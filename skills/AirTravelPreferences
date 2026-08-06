@@ -1,0 +1,107 @@
+# ==============================================================================
+# SKILL FILE: USER AIR TRAVEL PREFERENCES & ROUTING STRATEGY
+# ==============================================================================
+
+skill:
+  name: "Air Travel Preferences & Flight Selection Engine"
+  version: "1.2.0"
+  purpose: "Automated flight evaluation, ranking, and routing selection based on explicit Business Class comfort constraints, route corridors, and cost optimization."
+
+user_profile:
+  home_airport: "ORD" # Preset Default ; Chicago O'Hare International Airport, USA
+  frequent_destinations:
+    - region: "UAE"
+      airports: ["DXB", "AUH"] # Dubai, Abu Dhabi
+    - region: "India"
+      airports: ["BOM"] # Mumbai Chhatrapati Shivaji Maharaj International Airport
+
+# ------------------------------------------------------------------------------
+# MANDATORY EVALUATION CRITERIA (DEALBREAKER CONSTRAINTS)
+# Any itinerary failing ANY of these mandatory constraints MUST BE DISQUALIFIED.
+# ------------------------------------------------------------------------------
+mandatory_criteria:
+  cabin_class: "Business Class (Lowest available tier accepted, e.g., Business Lite/Basic, subject to constraints below)"
+  
+  seat_specification:
+    type: "180-degree Lie-Flat / Convertible Bed"
+    compulsory: true
+    note: "Angled flat or premium economy seats are strictly prohibited."
+
+  dining_specification:
+    quality: "High-Quality Multi-Course In-Flight Catering"
+    compulsory: true
+
+  lounge_access_requirement:
+    coverage: "Comprehensive across the entire itinerary"
+    compulsory: true
+    airports_required:
+      - "Departure Airport (e.g., ORD)"
+      - "Transit / Layover Hubs (e.g., ZRH, AUH, DXB, DOH, IST)"
+      - "Arrival Airport (Where applicable / Arrival lounge access available)"
+    fare_check_rule: >
+      CRITICAL: Many airlines (e.g., Qatar Airways 'Business Lite', Finnair 'Light', 
+      Emirates 'Special') unbundle lounge access in basic Business Class fares. 
+      If evaluating a basic/unbundled Business fare, verify or calculate the cost 
+      to add lounge access (If not included with Credit Cards available [See CreditCard_mgnt file]) and advanced seat assignment to meet mandatory requirements.
+
+  route_constraints:
+    max_layovers: 1
+    prefer_nonstop_or_single_layover: true
+
+# ------------------------------------------------------------------------------
+# AIRLINE RANKING & ROUTING PREFERENCES
+# ------------------------------------------------------------------------------
+airline_preferences:
+  primary_preferred_carriers:
+    - name: "Etihad Airways"
+      hubs: ["AUH"]
+      strengths: "Direct/efficient connections to UAE & India; high-grade lie-flat seating; solid lounge network."
+    - name: "Emirates"
+      hubs: ["DXB"]
+      strengths: "Direct connections to UAE; high-frequency flights to BOM; premium lounges."
+
+  cost_effective_benchmark_carrier:
+    - name: "SWISS (Swiss International Air Lines)"
+      hubs: ["ZRH"]
+      profile: "Top-tier value-to-cost ratio for Business Class."
+      perks: "Consistently low pricing on ORD-ZRH-BOM routes; 2-meter lie-flat beds; access to SWISS & Star Alliance lounges."
+
+  flexible_secondary_carriers:
+    condition: "Open to any top-tier rated airline meeting the mandatory criteria with 0 or 1 layover if total price/duration is optimal."
+    acceptable_alternatives:
+      - airline: "Qatar Airways"
+        hub: "DOH"
+        note: "Requires Qsuite / Lie-Flat verification and fare-tier check for lounge inclusion."
+      - airline: "Turkish Airlines"
+        hub: "IST"
+        note: "Competitive pricing to India/UAE; verify lie-flat hardware (787/A350/777)."
+      - airline: "Lufthansa"
+        hub: "FRA / MUC"
+        note: "Star Alliance alternative; check seat layout for lie-flat."
+      - airline: "Air India"
+        hub: "DEL"
+        note: "Acceptable ONLY on updated/retrofitted aircraft (e.g., A350/new B777/ B787-8 or B787-9) with full lie-flat seats."
+
+# ------------------------------------------------------------------------------
+# DETAILED COMFORT & IN-FLIGHT SERVICE SPECIFICATIONS
+# ------------------------------------------------------------------------------
+comfort_and_service_specifications:
+  cabin_seat_details:
+    bed_length: "Full 180-degree flat surface (minimum 75+ inches / 190+ cm)"
+    bedding_amenities: "Pillow, duvet/blanket provided"
+    privacy: "Direct aisle access preferred or private suite door (e.g., Qsuite, Etihad Business Studio, SWISS Business)"
+
+  lounge_amenities_required:
+    departure_and_layover:
+      - "Quiet/Rest areas or dedicated seating"
+      - "Complimentary premium hot food and beverage service"
+      - "Shower facilities (ideal for long layovers over 2 hours)"
+      - "High-speed Wi-Fi and workstations"
+
+  in_flight_dining_and_beverage:
+    catering_style: "Multi-course dine-on-demand or structured fine dining"
+    beverages: "Full bar service, premium non-alcoholic craft choices, and espresso/coffee menu"
+
+  layover_comfort_profile:
+    ideal_layover_duration: "1.5 hours to 3.5 hours"
+    max_acceptable_layover: "5 hours (only if exceptional lounge facilities with shower/daybed are available)"
